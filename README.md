@@ -11,7 +11,7 @@
 | **日历** | 月视图显示任务截止日期，点选某天查看当天安排并直接添加 |
 | **笔记** | 左列表右编辑，支持轻量 Markdown、置顶、搜索、预览切换，输入自动保存 |
 | **工具箱** | 7 个全本地工具：JSON 格式化/压缩/校验、字数统计、时间戳转换、文本对比、Base64/URL 编解码、密码生成、颜色 HEX↔RGB |
-| **AI 助手** | OpenAI 兼容接口浏览器直连，支持 DeepSeek / Kimi / 通义千问 / 自定义端点，流式回复、测试连接、可选带上未完成任务作为上下文 |
+| **AI 助手** | OpenAI 兼容接口浏览器直连，默认魔搭（每日免费额度，含 DeepSeek），另支持硅基流动 / DeepSeek / Kimi / 通义千问 / 自定义端点，流式回复、测试连接、可选带上未完成任务作为上下文 |
 | **设置** | 修改称呼、深色模式、番茄钟时长、同步状态、JSON 备份导出/导入、清空数据 |
 
 ## 快捷键
@@ -36,7 +36,7 @@ js/ai.js          AI 助手：OpenAI 兼容接口直连与流式对话
 
 在「AI 助手」页选择服务商、填入模型与 API Key 并保存即可对话；`Enter` 发送、`Shift+Enter` 换行，流式输出可随时停止。
 
-- 预设：DeepSeek（`deepseek-chat`）、Kimi（`moonshot-v1-8k`）、通义千问（`qwen-plus`），以及任意 OpenAI 兼容的自定义 Base URL。
+- 预设：魔搭 ModelScope（每日免费魔粒，默认 `deepseek-ai/DeepSeek-V4.1-Flash-1214`，可选 Qwen4/GLM 等）、硅基流动（免费模型）、DeepSeek（官方 `deepseek-flash`，需充值）、Kimi（`moonshot-v1-8k`）、通义千问（`qwen-plus`），以及任意 OpenAI 兼容的自定义 Base URL。
 - Key 与对话记录存在独立的 `localStorage` 键 `pwb.ai.v1`，**不进入 `Store` 状态**，因此不会出现在「导出备份」里，也不受「清空数据」影响。
 - 请求由浏览器直连服务商，不经过任何中转服务器；「带上未完成任务作为上下文」可随时关闭。
 - 若服务商不支持浏览器跨域（CORS），需改用支持 CORS 的端点或自建代理。

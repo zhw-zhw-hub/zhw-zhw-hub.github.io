@@ -11,6 +11,27 @@ const AI = (() => {
   const KEY = 'pwb.ai.v1';
 
   const PROVIDERS = {
+    modelscope: {
+      name: '魔搭 ModelScope（每日免费）',
+      base: 'https://api-inference.modelscope.cn/v1',
+      model: 'deepseek-ai/DeepSeek-V4.1-Flash-1214',
+      models: [
+        'deepseek-ai/DeepSeek-V4.1-Flash-1214',
+        'deepseek-ai/DeepSeek-V4-Pro',
+        'Qwen/Qwen4-35B-A3B',
+        'Qwen/Qwen3.8-Flash-Next',
+        'ZhipuAI/GLM-4.7-Flash',
+        'ZhipuAI/GLM-5.2'
+      ],
+      docs: 'https://modelscope.cn/my/myaccesstoken'
+    },
+    siliconflow: {
+      name: '硅基流动（免费模型）',
+      base: 'https://api.siliconflow.cn/v1',
+      model: 'THUDM/GLM-Z1-9B-0414',
+      models: ['THUDM/GLM-Z1-9B-0414', 'tencent/Hunyuan-MT-7B'],
+      docs: 'https://cloud.siliconflow.cn/account/ak'
+    },
     deepseek: {
       name: 'DeepSeek',
       base: 'https://api.deepseek.com',
@@ -43,9 +64,9 @@ const AI = (() => {
 
   function defaults() {
     return {
-      provider: 'deepseek',
-      base: PROVIDERS.deepseek.base,
-      model: PROVIDERS.deepseek.model,
+      provider: 'modelscope',
+      base: PROVIDERS.modelscope.base,
+      model: PROVIDERS.modelscope.model,
       apiKey: '',
       withTasks: true,
       messages: []
@@ -195,7 +216,7 @@ const AI = (() => {
           </div>
           <div class="field" style="margin:0">
             <label>模型</label>
-            <input class="input" id="ai-model" value="${esc(cfg.model)}" placeholder="例如 deepseek-flash" list="ai-models">
+            <input class="input" id="ai-model" value="${esc(cfg.model)}" placeholder="选择服务商后自动填入" list="ai-models">
             <datalist id="ai-models">${p.models.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
           </div>
           <div class="field" style="margin:0">
