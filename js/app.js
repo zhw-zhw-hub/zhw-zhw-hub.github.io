@@ -11,7 +11,8 @@ const App = (() => {
     { id: 'calendar', name: '日历', icon: 'calendar', key: '3' },
     { id: 'notes', name: '笔记', icon: 'note', key: '4' },
     { id: 'tools', name: '工具箱', icon: 'tool', key: '5' },
-    { id: 'settings', name: '设置', icon: 'settings', key: '6' }
+    { id: 'ai', name: 'AI 助手', icon: 'chat', key: '6' },
+    { id: 'settings', name: '设置', icon: 'settings', key: '7' }
   ];
 
   /* 界面局部状态（不入库） */
@@ -896,7 +897,7 @@ const App = (() => {
         <section class="card">
           <div class="card-head"><h2 class="card-title">${icon.key}快捷键</h2></div>
           <div class="setting-row"><div class="setting-info"><div class="setting-name">新建任务</div></div><span class="kbd">N</span></div>
-          <div class="setting-row"><div class="setting-info"><div class="setting-name">切换页面</div></div><span><span class="kbd">1</span> ~ <span class="kbd">6</span></span></div>
+          <div class="setting-row"><div class="setting-info"><div class="setting-name">切换页面</div></div><span><span class="kbd">1</span> ~ <span class="kbd">7</span></span></div>
           <div class="setting-row"><div class="setting-info"><div class="setting-name">关闭弹窗</div></div><span class="kbd">Esc</span></div>
         </section>
       </div>
