@@ -36,7 +36,7 @@ js/ai.js          AI 助手：OpenAI 兼容接口直连与流式对话
 
 在「AI 助手」页选择服务商、填入模型与 API Key 并保存即可对话；`Enter` 发送、`Shift+Enter` 换行，流式输出可随时停止。
 
-- 预设：魔搭 ModelScope（每日免费魔粒，默认 `deepseek-ai/DeepSeek-V4.1-Flash-1214`，可选 Qwen4/GLM 等）、硅基流动（免费模型）、DeepSeek（官方 `deepseek-flash`，需充值）、Kimi（`moonshot-v1-8k`）、通义千问（`qwen-plus`），以及任意 OpenAI 兼容的自定义 Base URL。
+- 预设：魔搭 ModelScope（每日免费魔粒，默认 `Qwen/Qwen3.8-Flash-Next`，可选 DeepSeek-V4.1-Flash / Qwen4 / GLM 等；热门模型偶发 429 时可切换）、硅基流动（免费模型）、DeepSeek（官方 `deepseek-flash`，需充值）、Kimi（`moonshot-v1-8k`）、通义千问（`qwen-plus`），以及任意 OpenAI 兼容的自定义 Base URL。
 - Key 与对话记录存在独立的 `localStorage` 键 `pwb.ai.v1`，**不进入 `Store` 状态**，因此不会出现在「导出备份」里，也不受「清空数据」影响。
 - 请求由浏览器直连服务商，不经过任何中转服务器；「带上未完成任务作为上下文」可随时关闭。
 - 若服务商不支持浏览器跨域（CORS），需改用支持 CORS 的端点或自建代理。

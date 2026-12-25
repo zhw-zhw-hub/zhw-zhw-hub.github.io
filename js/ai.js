@@ -14,7 +14,7 @@ const AI = (() => {
     modelscope: {
       name: '魔搭 ModelScope（每日免费）',
       base: 'https://api-inference.modelscope.cn/v1',
-      model: 'deepseek-ai/DeepSeek-V4.1-Flash-1214',
+      model: 'Qwen/Qwen3.8-Flash-Next',
       models: [
         'deepseek-ai/DeepSeek-V4.1-Flash-1214',
         'deepseek-ai/DeepSeek-V4-Pro',
