@@ -13,9 +13,9 @@ const AI = (() => {
   const PROVIDERS = {
     deepseek: {
       name: 'DeepSeek',
-      base: 'https://api.deepseek.com/v1',
-      model: 'deepseek-chat',
-      models: ['deepseek-chat', 'deepseek-reasoner'],
+      base: 'https://api.deepseek.com',
+      model: 'deepseek-flash',
+      models: ['deepseek-flash', 'deepseek-v4-pro'],
       docs: 'https://platform.deepseek.com/api_keys'
     },
     moonshot: {
@@ -195,7 +195,7 @@ const AI = (() => {
           </div>
           <div class="field" style="margin:0">
             <label>模型</label>
-            <input class="input" id="ai-model" value="${esc(cfg.model)}" placeholder="例如 deepseek-chat" list="ai-models">
+            <input class="input" id="ai-model" value="${esc(cfg.model)}" placeholder="例如 deepseek-flash" list="ai-models">
             <datalist id="ai-models">${p.models.map((m) => `<option value="${esc(m)}"></option>`).join('')}</datalist>
           </div>
           <div class="field" style="margin:0">
