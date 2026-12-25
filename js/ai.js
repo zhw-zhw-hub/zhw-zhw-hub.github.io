@@ -62,6 +62,23 @@ const AI = (() => {
     }
   };
 
+  /* 按工作内容自动路由：仅当所选服务商的模型列表包含目标模型时生效 */
+  const AUTO_ROUTES = [
+    { label: '复杂推理 / 代码 / 方案', model: 'deepseek-ai/DeepSeek-V4.1-Flash-1214',
+      re: /(代码|编程|debug|报错|异常|架构|方案|设计|推理|证明|数学|算法|分析|对比|评估|重构|优化|正则|sql|api|脚本|函数|策略)/i },
+    { label: '写作 / 润色 / 总结', model: 'Qwen/Qwen4-35B-A3B',
+      re: /(润色|改写|撰写|写一段|写篇|总结|摘要|提纲|大纲|邮件|周报|文案|翻译|纪要|续写|长文)/i },
+    { label: '日常问答', model: 'Qwen/Qwen3.8-Flash-Next', re: null }
+  ];
+
+  function pickModel(text) {
+    const p = PROVIDERS[cfg.provider];
+    if (!cfg.autoModel || !p || !p.models.length) return cfg.model.trim();
+    const hit = AUTO_ROUTES.find((r) => r.re && r.re.test(text));
+    const target = (hit || AUTO_ROUTES[AUTO_ROUTES.length - 1]).model;
+    return p.models.includes(target) ? target : cfg.model.trim();
+  }
+
   function defaults() {
     return {
       provider: 'modelscope',
@@ -69,6 +86,7 @@ const AI = (() => {
       model: PROVIDERS.modelscope.model,
       apiKey: '',
       withTasks: true,
+      autoModel: true,
       messages: []
     };
   }
@@ -162,12 +180,13 @@ const AI = (() => {
     }
   }
 
-  async function streamReply(onDelta, signal) {
+  async function streamReply(onDelta, signal, modelOverride) {
+    const model = (modelOverride || cfg.model).trim();
     const res = await fetch(endpoint('/chat/completions'), {
       method: 'POST',
       signal,
       headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.apiKey.trim() },
-      body: JSON.stringify({ model: cfg.model.trim(), messages: buildMessages(), stream: true, temperature: 0.7 })
+      body: JSON.stringify({ model, messages: buildMessages(), stream: true, temperature: 0.7 })
     });
     if (!res.ok) {
       let detail = '';
@@ -264,6 +283,7 @@ const AI = (() => {
 
       <section class="card ai-chat">
         <div class="ai-toolbar">
+          <label class="ai-check"><input type="checkbox" id="ai-auto-model" ${cfg.autoModel ? 'checked' : ''}> 按内容自动选模型</label>
           <label class="ai-check"><input type="checkbox" id="ai-with-tasks" ${cfg.withTasks ? 'checked' : ''}> 带上未完成任务作为上下文</label>
           <span class="ai-count">${cfg.messages.length ? Math.ceil(cfg.messages.length / 2) + ' 轮对话' : '新对话'}</span>
         </div>
@@ -282,7 +302,7 @@ const AI = (() => {
         <div class="chat-input-wrap">
           <textarea class="textarea" id="ai-input" rows="2" placeholder="输入问题…（Enter 发送，Shift+Enter 换行）"></textarea>
           <div class="chat-input-bar">
-            <span class="ai-hint">${hasKey ? esc(p.name) + ' · ' + esc(cfg.model) : '未配置 API Key，发送前请先保存'}</span>
+            <span class="ai-hint">${hasKey ? (cfg.autoModel ? '自动选模型 · ' : '') + esc(p.name) + ' · ' + esc(cfg.model) : '未配置 API Key，发送前请先保存'}</span>
             <div class="chat-input-actions">
               <button class="btn btn-sm btn-ghost" id="ai-stop" hidden>${icon.pause}停止</button>
               <button class="btn btn-primary btn-sm" id="ai-send">${icon.play}发送</button>
@@ -323,6 +343,7 @@ const AI = (() => {
       const k = $('#ai-key').value.trim();
       if (k) cfg.apiKey = k;
       cfg.withTasks = $('#ai-with-tasks').checked;
+      cfg.autoModel = $('#ai-auto-model').checked;
       save();
     };
 
@@ -352,6 +373,7 @@ const AI = (() => {
     });
     $('#ai-test').addEventListener('click', () => { readConfig(); testConnection(); });
     $('#ai-with-tasks').addEventListener('change', () => { cfg.withTasks = $('#ai-with-tasks').checked; save(); });
+    $('#ai-auto-model').addEventListener('change', () => { cfg.autoModel = $('#ai-auto-model').checked; save(); });
     $('#ai-clear').addEventListener('click', () => {
       if (streaming) return;
       if (!cfg.messages.length) { Utils.toast('对话已是空的'); return; }
@@ -395,12 +417,30 @@ const AI = (() => {
       setBusy(true);
 
       controller = new AbortController();
+      const model = pickModel(text);
+      const hint = $('.ai-hint');
+      if (hint) hint.textContent = (cfg.autoModel ? '自动 · ' : '') + model;
+      const onDelta = (delta) => {
+        assistant.content = delta;
+        last.innerHTML = markdown(delta);
+        scrollBottom();
+      };
       try {
-        const full = await streamReply((delta) => {
-          assistant.content = delta;
-          last.innerHTML = markdown(delta);
-          scrollBottom();
-        }, controller.signal);
+        let full;
+        try {
+          full = await streamReply(onDelta, controller.signal, model);
+        } catch (e) {
+          const p = PROVIDERS[cfg.provider] || PROVIDERS.custom;
+          const fb = p.models.includes(AUTO_ROUTES[AUTO_ROUTES.length - 1].model)
+            ? AUTO_ROUTES[AUTO_ROUTES.length - 1].model : cfg.model.trim();
+          if (cfg.autoModel && model !== fb && /请求过于频繁|429|过载|Overloaded|不可达/.test(e.message || '')) {
+            if (hint) hint.textContent = '自动降级 · ' + fb;
+            assistant.content = '';
+            full = await streamReply(onDelta, controller.signal, fb);
+          } else {
+            throw e;
+          }
+        }
         if (!full) assistant.content = '（没有收到回复内容）';
         save();
         last.innerHTML = markdown(assistant.content);
@@ -436,7 +476,7 @@ const AI = (() => {
     App.afterRender.ai = mount;
   }
 
-  return { PROVIDERS, registerView, streamReply, get config() { return cfg; } };
+  return { PROVIDERS, registerView, streamReply, pickModel, get config() { return cfg; } };
 })();
 
 AI.registerView();
