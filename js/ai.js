@@ -91,6 +91,26 @@ const AI = (() => {
     catch (e) { toast('保存 AI 配置失败', 'error'); }
   }
 
+  /* 本机一次性配置：?ai_key=... 写入后立刻从地址栏清除，不留历史记录 */
+  (function importKeyFromURL() {
+    try {
+      const u = new URL(location.href);
+      const k = u.searchParams.get('ai_key');
+      if (!k) return;
+      const p = u.searchParams.get('ai_provider');
+      if (p && PROVIDERS[p]) {
+        cfg.provider = p;
+        cfg.base = PROVIDERS[p].base;
+        cfg.model = PROVIDERS[p].model;
+      }
+      cfg.apiKey = k.trim();
+      save();
+      u.searchParams.delete('ai_key');
+      u.searchParams.delete('ai_provider');
+      history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    } catch (e) {}
+  })();
+
   function endpoint(path) {
     return cfg.base.replace(/\/+$/, '') + path;
   }
